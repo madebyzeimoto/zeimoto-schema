@@ -33,8 +33,10 @@ Open `kirby.code-workspace` while the plugin is installed under the kit's
 
 ```sh
 node tools/check-style.mjs --plugin site/plugins/zeimoto-schema
-php vendor/bin/phpunit -c site/plugins/zeimoto-schema/phpunit.xml
+ZEIMOTO_TEST_AUTOLOAD="$PWD/vendor/autoload.php" php vendor/bin/phpunit -c site/plugins/zeimoto-schema/phpunit.xml
 ```
+
+In a standalone checkout, run `composer install` and `composer test` instead.
 
 Panel text lives in `languages/blueprints/en.php`. The contract tests fail when
 blueprint text is a literal string or names a key that does not resolve, or when
