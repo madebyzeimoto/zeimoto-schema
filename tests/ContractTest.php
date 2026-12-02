@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Zeimoto\Schema\Tests;
 
 use Kirby\Cms\Page;
+use Kirby\Data\Json;
 use Kirby\Data\Yaml;
 use Kirby\Toolkit\I18n;
 use Zeimoto\Schema\Schema;
@@ -65,20 +66,27 @@ final class ContractTest extends PluginTestCase
 
   public function testBlueprintTextUsesTranslationKeys(): void
   {
-    $this->app();
+    $app = $this->app();
+    $core = Json::read($app->root("i18n:translations") . "/en.json");
     $properties = ["label", "title", "name", "help", "placeholder", "empty", "text"];
     // Children of these keys are names chosen by the blueprint, not properties.
     $names = ["fields", "tabs", "columns", "sections", "fieldsets", "options"];
     $problems = [];
-    $check = function (string $file, string $key, mixed $value) use (&$check, &$problems): void {
+    $check = function (string $file, string $key, mixed $value, bool $toggle = false) use (&$check, &$problems, $core): void {
       // A toggle's text is a list of two values, each translated separately.
       if ($key === "text" && is_array($value) && array_is_list($value)) {
         foreach ($value as $item) {
-          $check($file, $key, $item);
+          $check($file, $key, $item, true);
         }
         return;
       }
       $text = is_array($value) && array_keys($value) === ["*"] ? $value["*"] : $value;
+      // Kirby's words for a state can read wrongly beside the plugin's, such as
+      // German "Gesperrt" for disabled, so the plugin owns both toggle words.
+      if ($toggle && is_string($text) && array_key_exists($text, $core)) {
+        $problems[] = $file . ": " . $key . " " . json_encode($value) . " is a Kirby core key";
+        return;
+      }
       if (!is_string($text) || I18n::translate($text, null, "en") === null) {
         $problems[] = $file . ": " . $key . " " . json_encode($value);
       }

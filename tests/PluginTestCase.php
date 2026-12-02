@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Zeimoto\Schema\Tests;
 
+use Composer\InstalledVersions;
 use Kirby\Cms\App;
 use PHPUnit\Framework\TestCase;
 
@@ -27,14 +28,13 @@ abstract class PluginTestCase extends TestCase
     }
     $plugin = dirname(__DIR__);
     symlink($plugin, $this->directory . "/plugins/" . basename($plugin));
-    // The kit passes its installed plugins; a standalone checkout uses the
-    // dependencies Composer installed under its own site/plugins.
-    $dependencies = getenv("ZEIMOTO_TEST_PLUGINS") ?: $plugin . "/site/plugins";
-    $compute = $dependencies . "/zeimoto-compute";
-    if (!is_dir($compute)) {
-      throw new \RuntimeException("Missing declared plugin dependency: " . $compute);
+    // Composer records where it installed each declared dependency, in the
+    // kit and in a standalone checkout alike.
+    $compute = InstalledVersions::isInstalled("zeimoto/compute") ? InstalledVersions::getInstallPath("zeimoto/compute") : null;
+    if ($compute === null || !is_dir($compute)) {
+      throw new \RuntimeException("Missing declared plugin dependency: zeimoto/compute");
     }
-    symlink($compute, $this->directory . "/plugins/zeimoto-compute");
+    symlink(realpath($compute), $this->directory . "/plugins/zeimoto-compute");
   }
 
   protected function tearDown(): void
