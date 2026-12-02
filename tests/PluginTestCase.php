@@ -25,8 +25,16 @@ abstract class PluginTestCase extends TestCase
     foreach (["config", "content", "accounts", "sessions", "cache", "media", "plugins", "blueprints/files"] as $name) {
       mkdir($this->directory . "/" . $name, 0700, true);
     }
-    $this->linkPlugin("zeimoto-compute");
-    $this->linkPlugin("zeimoto-schema");
+    $plugin = dirname(__DIR__);
+    symlink($plugin, $this->directory . "/plugins/" . basename($plugin));
+    // The kit passes its installed plugins; a standalone checkout uses the
+    // dependencies Composer installed under its own site/plugins.
+    $dependencies = getenv("ZEIMOTO_TEST_PLUGINS") ?: $plugin . "/site/plugins";
+    $compute = $dependencies . "/zeimoto-compute";
+    if (!is_dir($compute)) {
+      throw new \RuntimeException("Missing declared plugin dependency: " . $compute);
+    }
+    symlink($compute, $this->directory . "/plugins/zeimoto-compute");
   }
 
   protected function tearDown(): void
@@ -76,10 +84,5 @@ abstract class PluginTestCase extends TestCase
     ]);
     $this->apps[] = $app;
     return $app;
-  }
-
-  private function linkPlugin(string $name): void
-  {
-    symlink(dirname(__DIR__, 2) . "/" . $name, $this->directory . "/plugins/" . $name);
   }
 }
