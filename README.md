@@ -35,3 +35,6 @@ Open `kirby.code-workspace` while the plugin is installed under the kit's
 node tools/check-style.mjs --plugin site/plugins/zeimoto-schema
 php vendor/bin/phpunit -c site/plugins/zeimoto-schema/phpunit.xml
 ```
+
+Panel text lives in `languages/blueprints/en.php`. The contract tests fail when
+blueprint text is a literal string or names a key that does not resolve.
