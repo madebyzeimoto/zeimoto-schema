@@ -28,8 +28,9 @@ The host may consume the blueprint with `extends: fields/schema/type`.
 
 ## Development
 
-Open `kirby.code-workspace` while the plugin is installed under the kit's
-`site/plugins/` directory. From the host root, run:
+Develop in the plugin's own clone, linked into the kit with `npm run plugins:link`,
+and set `ZEIMOTO_KIT_DIR` to the kit root for the formatter launcher. From the kit
+root, run:
 
 ```sh
 node tools/check-style.mjs --plugin site/plugins/zeimoto-schema
